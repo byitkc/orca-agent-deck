@@ -104,6 +104,8 @@ export interface FramePalette {
   tintEnd: Partial<Record<DeckState, string>>;
   /** Per-state end colour of flooded keys (Jewel); a state not listed ends lighter than its accent. */
   floodEnd: Partial<Record<DeckState, string>>;
+  /** States that flood the whole key with their accent; every other key stays calm. */
+  flood: ReadonlySet<DeckState>;
   /** Jewel: diagonal two-colour gradients, a gloss, bubbles, and the caption in a chip in the text colour. */
   playful: boolean;
   text: string;
@@ -112,7 +114,7 @@ export interface FramePalette {
   /** Agent mark on calm keys. */
   mark: string;
   accent: Record<DeckState, string>;
-  /** Text and marks on flooded (urgent) keys. */
+  /** Text and marks on flooded keys. */
   ink: string;
   /** Height of the bottom bar. */
   bar: number;
@@ -120,7 +122,7 @@ export interface FramePalette {
   calmLift: number;
 }
 
-/** The states that flood the whole key with their accent; every other key stays calm. */
+/** The urgent states: every framed theme floods them; a palette may flood more (`FramePalette.flood`). */
 export const FLOOD_STATES: ReadonlySet<DeckState> = new Set([
   'needs_input',
   'awaiting_reply',
@@ -132,7 +134,7 @@ const ACCENT: Record<DeckState, string> = {
   offline: '#6b7079',
   unreachable: '#6b7079',
   idle: '#8d96a5',
-  working: '#6aa6ff',
+  working: '#22d3ee',
   needs_input: '#ffc845',
   awaiting_reply: '#ff9442',
   completed: '#45cf86',
@@ -140,12 +142,12 @@ const ACCENT: Record<DeckState, string> = {
   cancelled: '#a597e6',
 };
 
-/** Graphite: dark keys with a deep tint per calm state; urgent keys flood with their accent. */
+/** Graphite: dark keys with a deep tint per calm state; urgent keys flood with their accent, working keys with cyan. */
 const GRAPHITE: FramePalette = {
   key: '#1d1f23',
   tint: {
     idle: '#262a31',
-    working: '#16305c',
+    working: '#0f3a45',
     completed: '#11402b',
     cancelled: '#2c2650',
     offline: '#222326',
@@ -153,6 +155,7 @@ const GRAPHITE: FramePalette = {
   },
   tintEnd: {},
   floodEnd: {},
+  flood: new Set<DeckState>([...FLOOD_STATES, 'working']),
   playful: false,
   text: '#f3f4f6',
   muted: '#8a909a',
@@ -189,6 +192,7 @@ const JEWEL: FramePalette = {
     cancelled: '#a855f7',
   },
   floodEnd: { needs_input: '#ffa94d', awaiting_reply: '#ff6b6b', error: '#f03e9e' },
+  flood: FLOOD_STATES,
   playful: true,
   text: '#ffffff',
   muted: '#e3e6f7',
@@ -255,14 +259,19 @@ const HC_OVERLAY = {
   calmLift: 0.05,
 } satisfies Partial<FramePalette>;
 
-/** The palette of a framed theme; High contrast keeps Graphite's tints and deepens Jewel's gems. */
+/** Graphite in high contrast: the working flood in a purer cyan (black ink 13.6:1). */
+const GRAPHITE_HC: Partial<FramePalette> = {
+  accent: { ...HC_OVERLAY.accent, working: '#00e5ff' },
+};
+
+/** The palette of a framed theme; High contrast keeps Graphite's tints (its working flood a purer cyan) and deepens Jewel's gems. */
 export function framePalette(
   theme: Exclude<KeyTheme, typeof KeyTheme.Classic>,
   hc: boolean,
 ): FramePalette {
   const base = theme === KeyTheme.Jewel ? JEWEL : GRAPHITE;
   if (!hc) return base;
-  return { ...base, ...HC_OVERLAY, ...(theme === KeyTheme.Jewel ? JEWEL_HC : {}) };
+  return { ...base, ...HC_OVERLAY, ...(theme === KeyTheme.Jewel ? JEWEL_HC : GRAPHITE_HC) };
 }
 
 /**

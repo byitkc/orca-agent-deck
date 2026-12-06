@@ -3,7 +3,6 @@ import type { DeckState } from './status.ts';
 import { naturalMode, orcaIconArt, type IconMode } from './agent-icon-art.ts';
 import { ORCA_ICONS, type OrcaIcon } from './agent-icons.generated.ts';
 import {
-  FLOOD_STATES,
   FOCUS_BG,
   HIGH_CONTRAST,
   ICONS,
@@ -340,9 +339,9 @@ interface Frame {
 }
 
 /**
- * Background gradient (start, end): gently lighter towards the end, much stronger on the focused key. Urgent keys
- * flood with their accent. A theme with its own end colours (Jewel) goes from one colour to the other, the end lighter
- * on the focused key.
+ * Background gradient (start, end): gently lighter towards the end, much stronger on the focused key. Flooded keys
+ * (the palette's `flood` states) fill with their accent. A theme with its own end colours (Jewel) goes from one colour
+ * to the other, the end lighter on the focused key.
  */
 function background(
   p: FramePalette,
@@ -589,7 +588,7 @@ function framedKey(m: KeyModel, o: RenderOptions, p: FramePalette): string {
     {
       markers,
       tone: m.state,
-      flood: FLOOD_STATES.has(m.state) && !stale,
+      flood: p.flood.has(m.state) && !stale,
       focused,
       // High contrast keeps the focused key at full strength; the dashed bar still says stale.
       dim: (stale || m.state === 'offline') && !(o.highContrast && focused),
@@ -622,7 +621,7 @@ function framedInfo(m: InfoModel, o: RenderOptions, p: FramePalette): string {
     {
       markers: markers(m.tone, m.caption, m.value),
       tone: m.tone,
-      flood: FLOOD_STATES.has(m.tone),
+      flood: p.flood.has(m.tone),
       focused: false,
       dim: false,
       stale: false,
