@@ -39,6 +39,8 @@ function hostLabel(hostId: string | undefined, name?: string | null): string | n
 /** Display names a title may use for an agent besides `<type>[ Code| CLI| Agent]`. */
 const AGENT_TITLE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   copilot: ['GitHub Copilot'],
+  omp: ['π'],
+  pi: ['π'],
 };
 /** Characters that separate an agent name from the rest of a title: spaces, dashes, symbols (✳, spinners), · • | : , / */
 const TITLE_SEP = '[\\s\\p{S}\\p{Pd}·•|:,/]';
@@ -50,20 +52,24 @@ const nameWords = (s: string) =>
     .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
     .join('[\\s-]?');
 
-/** The title without the agent's name and the separators before it; '' when nothing else is left. */
+/** The title without the agent's name, nor the spinners and separators around the rest; '' when nothing else is left. */
 function stripAgentName(title: string, agent: string): string {
   const names = [
     ...(AGENT_TITLE_ALIASES[agent] ?? []).map(nameWords),
     `${nameWords(agent)}(?:[\\s-](?:code|cli|agent))?`,
   ];
   const re = new RegExp(`(?:^|${TITLE_SEP}+)(?:${names.join('|')})(?=${TITLE_SEP}|$)`, 'giu');
-  return title.search(re) >= 0 ? title.replace(re, '').replace(TITLE_EDGES, '') : title;
+  return title.replace(re, '').replace(TITLE_EDGES, '');
 }
 
-/** Pane title without the badge's agent name, else branch, repo, pane key. */
+/**
+ * Pane title, else branch, repo, pane key. Private-use characters (Nerd Font icons) go: no key font draws them.
+ * Under an agent badge the agent's name goes too.
+ */
 function labelOf(b: PaneBinding, agent: string | null, suffix = ''): string {
   const k = b.lastKnown;
-  const title = k.paneTitle && agent ? stripAgentName(k.paneTitle, agent) : k.paneTitle;
+  const raw = k.paneTitle?.replace(/\p{Co}/gu, '').replace(/\s{2,}/g, ' ');
+  const title = raw && agent ? stripAgentName(raw, agent) : raw?.trim();
   return (title || k.branch || k.repo || b.paneKey) + suffix;
 }
 

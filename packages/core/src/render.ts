@@ -300,7 +300,7 @@ const FRAME_BOX: LabelBox = {
   top: 50,
   bottom: 106,
   width: 116,
-  minSize: 14,
+  minSize: 16,
   maxSize: 22,
   line: 1.12,
   widthScale: 1.04,
@@ -562,7 +562,7 @@ function agentMark(kind: string, color: string): string {
 export const stateCaption = (m: Pick<KeyModel, 'state' | 'line2' | 'agent'>) =>
   m.state === 'idle' && m.agent && m.line2 === m.agent ? 'idle' : m.line2.replace(/\s+\d+s$/, '');
 
-/** Label layout of a framed pane key (22..14, at most 2 lines, in the name box). */
+/** Label layout of a framed pane key (22..16, at most 2 lines, in the name box). */
 export const frameLabel = (label: string) => layoutLabel(label, FRAME_BOX);
 
 function framedKey(m: KeyModel, o: RenderOptions, p: FramePalette): string {

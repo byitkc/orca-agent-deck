@@ -29,7 +29,7 @@ function glyphWidth(c: string): number {
 export const textWidth = (s: string, size: number): number =>
   [...s].reduce((w, c) => w + glyphWidth(c), 0) * size;
 
-const TOKEN = /[^\s/_.-]+[/_.-]?|\s+/g;
+const TOKEN = /[^\s/_.-]+[/_.-]?|[/_.-]+|\s+/g;
 
 /** Greedy wrap at separators (space, / - _ .) into lines no wider than `width`; long words are hard-broken. */
 function wrap(text: string, size: number, width: number): string[] {
@@ -87,10 +87,10 @@ export interface LabelBox {
   maxLines: number;
 }
 
-/** Classic pane label: 20 for short names, down to 14, at most 2 lines. */
+/** Classic pane label: 20 for short names, down to 16, at most 2 lines. */
 export const CLASSIC_BOX: LabelBox = {
   ...BOX,
-  minSize: 14,
+  minSize: 16,
   maxSize: 20,
   line: LINE,
   widthScale: 1,

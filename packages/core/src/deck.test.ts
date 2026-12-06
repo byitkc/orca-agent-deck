@@ -1149,6 +1149,31 @@ describe('pane names', () => {
     // A plain shell has no badge: its title stays whole.
     expect(await label({ agentType: null, title: 'Claude Code', branch: 'b' })).toBe('Claude Code');
   });
+
+  it('a key label drops Nerd Font icons, the π of omp and pi, and the spinner in front', async () => {
+    const label = async (agentType: string | null, title: string) => {
+      const { a } = fake({
+        panes: [pane('a:1', { agentType, title, branch: 'main' })],
+        statuses: [],
+        omittedHostIds: [],
+      });
+      const d = new DeckController(a, new MappingStore());
+      await d.refresh(['s1']);
+      d.configure('s1', { paneKey: 'a:1' });
+      return (await d.refresh(['s1'], { force: true })).get('s1')?.label;
+    };
+    const icon = '\u{f0210}';
+    expect(await label('omp', `π > ${icon} NAME: Hide agent name`)).toBe('NAME: Hide agent name');
+    expect(await label('omp', `OMP - ${icon} FAN: Control fans - fan-control`)).toBe(
+      'FAN: Control fans - fan-control',
+    );
+    expect(await label('omp', '⠋ π - Pane label cap - pane')).toBe('Pane label cap - pane');
+    expect(await label('pi', `π - ${icon} fix`)).toBe('fix');
+    expect(await label('claude', '✳ Fix tests')).toBe('Fix tests');
+    // A shell keeps its title, only the icons go; a title of icons alone reads as the branch.
+    expect(await label(null, `${icon} vim ~/notes.md`)).toBe('vim ~/notes.md');
+    expect(await label(null, `${icon}\u{e0a0}`)).toBe('main');
+  });
 });
 
 it('a refresh that hangs gives up at its deadline: keys keep their last view, the next poll starts fresh', async () => {

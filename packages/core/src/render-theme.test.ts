@@ -182,7 +182,7 @@ describe.each(VARIANTS)('framed theme $theme, high contrast $hc', ({ theme, hc }
 });
 
 describe('framed text sizes', () => {
-  it('label: 22 for short names, never below 14, at most 2 lines, inside the name box', () => {
+  it('label: 22 for short names, never below 16, at most 2 lines, inside the name box', () => {
     expect(frameLabel('main')).toEqual({ lines: ['main'], size: 22 });
     for (const s of [
       'agent-deck/feature/very-long-branch-name',
@@ -190,7 +190,7 @@ describe('framed text sizes', () => {
       'm'.repeat(90),
     ]) {
       const l = frameLabel(s);
-      expect(l.size).toBeGreaterThanOrEqual(14);
+      expect(l.size).toBeGreaterThanOrEqual(16);
       expect(l.lines.length).toBeLessThanOrEqual(2);
       expect(l.size).toBeLessThanOrEqual(22);
       // The last line's baseline stays above the status row.
