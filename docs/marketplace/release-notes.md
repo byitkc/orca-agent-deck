@@ -1,9 +1,8 @@
-Version 1.1.0: one "what next" key.
+Version 1.2.0: easier to read pane keys.
 
-- The Attention key goes to the panes that need you, errors first. With none, it shows the agents that finished while you were away ("2 finished") and takes you to them; with nothing new, a press cycles through your panes, most recently active first.
-- The pane list in the Agent Deck panel and in a key's settings follows the order of Orca's sidebar.
-- A key no longer stays on "needs you" after you answer an agent that goes back to work in the same turn (update both plugins).
-- Orca's plugin directory now shows a photo of a real Stream Deck first.
+- A pane key's label takes at most two lines and never gets smaller than 16; what does not fit ends in "…".
+- Labels leave out the agent's name, spinners and title icons: a pane titled "Claude Code" reads as its branch.
+- On Graphite, a working key fills with cyan.
 
 What it does:
 

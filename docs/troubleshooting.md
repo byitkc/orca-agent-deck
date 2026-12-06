@@ -101,7 +101,7 @@ The colours below are the Classic theme's. On Graphite (the default) and Jewel c
 - **Cause.** A pane without an agent shows an activity indicator only when it is pinned to a key. The key shows "working" once the pane has printed continuously for about 8 seconds, and "done" (green) when the output stops, until you press the key or focus the pane in Orca. Quick commands never show. Orca reports no exit status for a shell, so a finish is always "done", never failed; a process that exits non-zero closes its pane and shows as an error. A pane that prints all the time (`tail -f`, `watch`) stays on working.
 - **Fix.** Pin the pane with the picker or a hold, then run a long command in it.
 
-### Wrong harness badge, or a stale "tmux" label
+### Wrong harness badge, or a stale tmux badge
 
 - **Cause.** Orca finds agents by walking the process tree under the pane's shell. tmux runs outside that tree, so the pane may read `tmux` and the badge can lag after you swap the agent (stablyai/orca#7797). Several agents in one tmux server also share one pane key and overwrite each other.
 - **Fix.** One agent per tmux session, one tmux session per Orca pane. See [known-issues.md](known-issues.md).

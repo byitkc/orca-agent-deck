@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
+## [1.2.0] - 2026-12-06
+
+Pane keys get easier to read: a label takes at most two lines at a readable size, and it no longer repeats the agent's name, spinner or icons that the key already shows or cannot draw. Working keys on Graphite fill with cyan. Only the Stream Deck plugin changed; plugins from 0.4.0 on still work with each other.
+
+### Changed
+
+- **A pane key's label takes at most two lines and never gets smaller than 16.** A long title used to shrink to four or five lines of small text; now the font shrinks only as far as two lines need, and what still does not fit ends in "…". This holds on Classic, Graphite and Jewel. Info keys look as before.
+- **A pane key's label leaves out the agent's name.** The badge already shows it, so a pane titled "Claude Code" reads as its branch, "✳ Claude Code · fix tests" as "fix tests", and an omp or pi pane's "π > NAME: …" as "NAME: …". Spinners and separators around the rest of the title go too. A title with nothing else in it reads as the pane's branch, then its repository. A plain terminal keeps its title.
+- **On Graphite, a working key fills with cyan**, with dark text, so the agents at work stand out from the calm keys.
+
+### Fixed
+
+- **Icons in a pane title no longer show as empty boxes on the key.** Nerd Font icons (private-use characters) are left out of key labels, since the key's font cannot draw them.
+- **A dash standing alone in a title is kept**: "cap - pane" no longer reads "cap pane" on the key.
+
 ## [1.1.0] - 2026-12-02
 
 The Attention key becomes one "what next" key: the panes that need you first, then the agents that finished while you were away, then your recent panes. The pane list in the Agent Deck panel follows Orca's sidebar, a key no longer sticks on "needs you" after you answer an agent, and Orca's plugin directory now leads with a photo of a real Stream Deck. Update the Stream Deck plugin and the Orca plugin together to get the "needs you" fix; plugins from 0.4.0 on still work with each other.

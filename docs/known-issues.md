@@ -98,7 +98,7 @@ Checked: 2026-11-28 (all open upstream; #24737 merged as noted below). The field
 ### Agents inside tmux are not detected by Orca (stablyai/orca#7797)
 
 - **What.** Orca finds a pane's agent by walking the process tree down from the pane's shell. tmux runs its server outside that tree, so `claude` / `codex` / `pi` belong to the tmux server, not to the pane. Orca only sees the tmux client: the pane gets no `agentIdentity` and its title reads `tmux`.
-- **Deck impact.** A tmux pane cannot be named from Orca's identity. A key can keep a stale `tmux` label after the agent inside is swapped. Agent state still arrives through hooks when the tmux env is set up, so the key can light up, but the harness comes only from hook state.
+- **Deck impact.** A tmux pane cannot be named from Orca's identity: its key shows the tmux badge and its branch as the label. The key can keep the tmux badge after the agent inside is swapped. Agent state still arrives through hooks when the tmux env is set up, so the key can light up, but the harness comes only from hook state.
 - **Workaround.** One agent per tmux session. The deck shows a distinct "tmux, no agent" look instead of gray-stale.
 - **Upstream fix.** PRs stablyai/orca#7799, #10009, #10856 (open). Related feature request #18185. When one lands, tmux panes should get a real `agentIdentity`: show the harness instead of the generic tmux look.
 - **PR #10009 (reviewed 2026-11-05): not mergeable as is.** It is far behind main, conflicts with it, and its fallback can show an unrelated tmux session's agent when `tmux list-clients` fails. A fix needs a local-only rewrite on main's `shared/tmux-client-attachment.ts` that takes the socket from the client's argv and does not guess on failure.
