@@ -60,23 +60,32 @@ it('escapes label text', () => {
   expect(renderKey({ state: 'idle', label: '<b>&"', line2: '' })).toContain('&lt;b&gt;&amp;&quot;');
 });
 
-it('picks the biggest font that fits: 20 for short names, down to 12 for long ones', () => {
+it('picks the biggest font that fits: 20 for short names, down to 16 for long ones', () => {
   expect(layoutLabel('main')).toEqual({ lines: ['main'], size: 20 });
-  const mid = layoutLabel('agent-deck/feature/very-long-branch-name');
-  expect(mid.lines.join('')).toBe('agent-deck/feature/very-long-branch-name');
-  expect(mid.size).toBeLessThan(20);
-  expect(mid.size).toBeGreaterThanOrEqual(10);
+  expect(layoutLabel('agent-deck/feature/very-long-branch-name')).toEqual({
+    lines: ['agent-deck/', 'feature/very…'],
+    size: 16,
+  });
   expect(layoutLabel('ab '.repeat(40)).size).toBeLessThan(layoutLabel('ab '.repeat(5)).size);
 });
 
 it('cuts labels at 128 characters and ellipsises what does not fit', () => {
   const l = layoutLabel('word '.repeat(100));
-  expect(l.size).toBe(12);
+  expect(l.size).toBe(16);
+  expect(l.lines).toHaveLength(2);
   expect(l.lines.join(' ').length).toBeLessThanOrEqual(128);
   expect(l.lines.at(-1)?.endsWith('…')).toBe(true);
   // The drawing is cut; the data-label marker keeps the whole label for the replay suite.
   const svg = renderKey({ state: 'idle', label: 'y'.repeat(300), line2: '' });
   expect(svg.slice(svg.indexOf('<rect'))).not.toContain('y'.repeat(129));
+});
+
+it('joins the cut line without a space after a separator', () => {
+  expect(layoutLabel('agent-deck/feature/very-long-branch-name').lines[1]).not.toContain(' ');
+});
+
+it('keeps a dash that stands alone between words', () => {
+  expect(layoutLabel('Pane label cap - pane').lines.join(' ')).toContain('cap - pane');
 });
 
 it('shows agent and host badges, link-broken marker; only the working icon spins', () => {

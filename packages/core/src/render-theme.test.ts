@@ -182,7 +182,7 @@ describe.each(VARIANTS)('framed theme $theme, high contrast $hc', ({ theme, hc }
 });
 
 describe('framed text sizes', () => {
-  it('label: 22 for short names, never below 12, inside the name box', () => {
+  it('label: 22 for short names, never below 16, at most 2 lines, inside the name box', () => {
     expect(frameLabel('main')).toEqual({ lines: ['main'], size: 22 });
     for (const s of [
       'agent-deck/feature/very-long-branch-name',
@@ -190,7 +190,8 @@ describe('framed text sizes', () => {
       'm'.repeat(90),
     ]) {
       const l = frameLabel(s);
-      expect(l.size).toBeGreaterThanOrEqual(12);
+      expect(l.size).toBeGreaterThanOrEqual(16);
+      expect(l.lines.length).toBeLessThanOrEqual(2);
       expect(l.size).toBeLessThanOrEqual(22);
       // The last line's baseline stays above the status row.
       expect(50 + 0.72 * l.size + (l.lines.length - 1) * l.size * 1.12).toBeLessThanOrEqual(106);
@@ -247,6 +248,35 @@ describe('framed text sizes', () => {
     expect(value('1234')).toContain(40);
     expect(value('OK')).toContain(56);
   });
+});
+
+it('no pane key draws more than 2 label lines, on any theme, at 72 and 144 px', () => {
+  // Classic label lines are the only text at x=14 (pictogram agent, no host); framed ones the only text at -.2 spacing.
+  const isLabel: Record<string, (attrs: string) => boolean> = {
+    [KeyTheme.Classic]: (a) => a.startsWith('x="14"'),
+    [KeyTheme.Graphite]: (a) => a.includes('letter-spacing="-.2"'),
+    [KeyTheme.Jewel]: (a) => a.includes('letter-spacing="-.2"'),
+  };
+  for (const theme of [KeyTheme.Classic, KeyTheme.Graphite, KeyTheme.Jewel])
+    for (const size of [72, 144] as const)
+      for (const label of [
+        'Fix the flaky reconnect test in adapter bridge and more words here',
+        'word '.repeat(100),
+        'm'.repeat(90),
+        'agent-deck/feature/very-long-branch-name',
+      ]) {
+        const svg = renderKey(
+          { state: 'working', label, line2: 'working 3s', agent: 'claude', keyNumber: '4' },
+          { theme, size },
+        );
+        const lines = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)]
+          .filter(([, attrs]) => isLabel[theme]!(attrs!))
+          .map(([, attrs, text]) => ({ y: Number(/y="([\d.]+)"/.exec(attrs!)?.[1]), text }))
+          .sort((a, b) => a.y - b.y);
+        expect(lines.length, `${theme} ${size} ${label}`).toBeGreaterThan(0);
+        expect(lines.length, `${theme} ${size} ${label}`).toBeLessThanOrEqual(2);
+        expect(lines.at(-1)?.text, `${theme} ${size} ${label}`).toMatch(/…$/);
+      }
 });
 
 it('Classic is the default theme', () => {

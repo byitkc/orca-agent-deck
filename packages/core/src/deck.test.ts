@@ -1125,6 +1125,55 @@ describe('pane names', () => {
     const { list } = await names([split('t:1'), split('t:2', { hostId: 'ssh:box' })]);
     expect(list.map((p) => p.name)).toEqual(['Terminal', 'Terminal']);
   });
+
+  it('a pane titled with its agent name shows the rest of the title, else its branch or repo', async () => {
+    const label = async (over: Partial<PaneInfo>) => {
+      const { a } = fake({ panes: [pane('a:1', over)], statuses: [], omittedHostIds: [] });
+      const d = new DeckController(a, new MappingStore());
+      await d.refresh(['s1']);
+      // A shell pane fills no key on its own: pin it by hand.
+      if (!over.agentType) d.configure('s1', { paneKey: 'a:1' });
+      return (await refreshPinned(d, ['s1'])).get('s1')?.label;
+    };
+    const claude = { agentType: 'claude' } as const;
+    expect(await label({ ...claude, title: 'Claude Code', branch: 'feature/x' })).toBe('feature/x');
+    expect(
+      await label({ ...claude, title: '✳ Claude Code · fix tests', branch: 'feature/x' }),
+    ).toBe('fix tests');
+    expect(await label({ ...claude, title: 'Claude Code', repo: 'orca-agent-deck' })).toBe(
+      'orca-agent-deck',
+    );
+    expect(await label({ ...claude, title: "Claude's plan", branch: 'b' })).toBe("Claude's plan");
+    // The badge reads tmux: the tmux title goes too.
+    expect(await label({ agentType: null, title: 'tmux', branch: 'main' })).toBe('main');
+    // A plain shell has no badge: its title stays whole.
+    expect(await label({ agentType: null, title: 'Claude Code', branch: 'b' })).toBe('Claude Code');
+  });
+
+  it('a key label drops Nerd Font icons, the π of omp and pi, and the spinner in front', async () => {
+    const label = async (agentType: string | null, title: string) => {
+      const { a } = fake({
+        panes: [pane('a:1', { agentType, title, branch: 'main' })],
+        statuses: [],
+        omittedHostIds: [],
+      });
+      const d = new DeckController(a, new MappingStore());
+      await d.refresh(['s1']);
+      d.configure('s1', { paneKey: 'a:1' });
+      return (await d.refresh(['s1'], { force: true })).get('s1')?.label;
+    };
+    const icon = '\u{f0210}';
+    expect(await label('omp', `π > ${icon} NAME: Hide agent name`)).toBe('NAME: Hide agent name');
+    expect(await label('omp', `OMP - ${icon} FAN: Control fans - fan-control`)).toBe(
+      'FAN: Control fans - fan-control',
+    );
+    expect(await label('omp', '⠋ π - Pane label cap - pane')).toBe('Pane label cap - pane');
+    expect(await label('pi', `π - ${icon} fix`)).toBe('fix');
+    expect(await label('claude', '✳ Fix tests')).toBe('Fix tests');
+    // A shell keeps its title, only the icons go; a title of icons alone reads as the branch.
+    expect(await label(null, `${icon} vim ~/notes.md`)).toBe('vim ~/notes.md');
+    expect(await label(null, `${icon}\u{e0a0}`)).toBe('main');
+  });
 });
 
 it('a refresh that hangs gives up at its deadline: keys keep their last view, the next poll starts fresh', async () => {

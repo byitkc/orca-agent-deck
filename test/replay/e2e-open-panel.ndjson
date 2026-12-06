@@ -7,6 +7,6 @@
 {"at":200,"do":"orca.command","id":"deck.map","result":"Agent Deck panel: if it is not showing, open it from the right sidebar"}
 {"at":200,"do":"expect.runtime","method":"plugins.open","params":{"pluginKey":"1am.agent-deck","panelId":"deck"}}
 {"at":400,"do":"expect.panel","request":"deck.assign","input":{"key":2,"replace":false},"result":{"ok":true,"action":"mapped"}}
-{"at":400,"do":"expect.key","key":2,"state":"completed","label":"Claude Code"}
+{"at":400,"do":"expect.key","key":2,"state":"completed","label":"main"}
 {"at":600,"do":"orca.plugin","key":"1am.agent-deck","status":"absent"}
 {"at":700,"do":"orca.command","id":"deck.map","result":"Could not open the Agent Deck panel: open it from the sidebar"}

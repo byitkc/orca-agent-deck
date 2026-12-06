@@ -29,7 +29,7 @@ function glyphWidth(c: string): number {
 export const textWidth = (s: string, size: number): number =>
   [...s].reduce((w, c) => w + glyphWidth(c), 0) * size;
 
-const TOKEN = /[^\s/_.-]+[/_.-]?|\s+/g;
+const TOKEN = /[^\s/_.-]+[/_.-]?|[/_.-]+|\s+/g;
 
 /** Greedy wrap at separators (space, / - _ .) into lines no wider than `width`; long words are hard-broken. */
 function wrap(text: string, size: number, width: number): string[] {
@@ -83,15 +83,28 @@ export interface LabelBox {
   maxSize: number;
   line: number;
   widthScale: number;
+  /** Most lines the label wraps to; the last one ends in an ellipsis when the text does not fit. */
+  maxLines: number;
 }
 
-/** Label font range: 12 is the smallest readable size, 20 the largest used for short names. */
+/** Classic pane label: 20 for short names, down to 16, at most 2 lines. */
 export const CLASSIC_BOX: LabelBox = {
+  ...BOX,
+  minSize: 16,
+  maxSize: 20,
+  line: LINE,
+  widthScale: 1,
+  maxLines: 2,
+};
+
+/** Classic info-key caption: 20 down to 12, as many lines as fit (renderInfoKey draws the first two). */
+export const CAPTION_BOX: LabelBox = {
   ...BOX,
   minSize: 12,
   maxSize: 20,
   line: LINE,
   widthScale: 1,
+  maxLines: Infinity,
 };
 
 /** Longer labels are cut here and end in an ellipsis. */
@@ -108,7 +121,10 @@ export function layoutLabel(
     Math.max(0, ...(text.match(TOKEN) ?? []).map((w) => textWidth(w.trim(), size * k)));
   const fit = (size: number) => ({
     lines: wrap(text, size * k, box.width),
-    max: Math.floor((box.bottom - box.top - size * 0.95) / (size * box.line)) + 1,
+    max: Math.min(
+      box.maxLines,
+      Math.floor((box.bottom - box.top - size * 0.95) / (size * box.line)) + 1,
+    ),
   });
   for (let size = box.maxSize; size > box.minSize; size--) {
     const { lines, max } = fit(size);
@@ -119,6 +135,12 @@ export function layoutLabel(
   const { lines, max } = fit(min);
   if (lines.length <= max) return { lines, size: min };
   const cut = lines.slice(0, max);
-  cut[max - 1] = fitLine(`${cut[max - 1] ?? ''} ${lines[max] ?? ''}`, min * k, box.width);
+  // A line ending in / _ . - was split at that separator, so the text had no space there.
+  const last = cut[max - 1] ?? '';
+  cut[max - 1] = fitLine(
+    `${last}${/[/_.-]$/.test(last) ? '' : ' '}${lines[max] ?? ''}`,
+    min * k,
+    box.width,
+  );
   return { lines: cut, size: min };
 }
