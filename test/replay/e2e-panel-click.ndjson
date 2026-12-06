@@ -4,7 +4,7 @@
 {"at":0,"do":"orca.focus","pane":"b"}
 {"at":0,"do":"deck.appear","key":2}
 {"at":0,"do":"deck.appear","key":3}
-{"at":0,"do":"expect.key","key":1,"state":"completed","label":"Claude Code"}
+{"at":0,"do":"expect.key","key":1,"state":"completed","label":"main"}
 {"at":100,"do":"expect.panel","request":"deck.get","result":{"status":"ok","deck":{"connected":true}}}
 {"at":200,"do":"expect.panel","request":"deck.assign","input":{"key":2,"replace":false},"result":{"ok":true,"key":2,"action":"mapped"}}
 {"at":200,"do":"expect.key","key":2,"state":"completed","label":"Build"}
@@ -16,6 +16,6 @@
 {"at":400,"do":"expect.panel","request":"deck.unmap","input":{"key":3},"result":{"ok":true,"action":"unmapped"}}
 {"at":400,"do":"expect.key","key":3,"state":"unmapped"}
 {"at":500,"do":"expect.panel","request":"deck.assign","input":{"key":2,"replace":false,"paneKey":"tab-1:leaf-a"},"result":{"ok":true,"key":2,"action":"moved"}}
-{"at":500,"do":"expect.key","key":2,"state":"completed","label":"Claude Code"}
+{"at":500,"do":"expect.key","key":2,"state":"completed","label":"main"}
 {"at":500,"do":"expect.key","key":1,"state":"unmapped"}
 {"at":550,"do":"expect.panel","request":"deck.assign","input":{"key":3,"replace":false,"paneKey":"tab-1:leaf-gone"},"result":{"ok":false,"reason":"noSuchPane"}}

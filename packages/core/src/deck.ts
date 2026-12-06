@@ -36,9 +36,35 @@ function hostLabel(hostId: string | undefined, name?: string | null): string | n
   return !hostId || isLocalHost(hostId) ? null : name || 'Remote';
 }
 
-function labelOf(b: PaneBinding, suffix = ''): string {
+/** Display names a title may use for an agent besides `<type>[ Code| CLI| Agent]`. */
+const AGENT_TITLE_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  copilot: ['GitHub Copilot'],
+};
+/** Characters that separate an agent name from the rest of a title: spaces, dashes, symbols (✳, spinners), · • | : , / */
+const TITLE_SEP = '[\\s\\p{S}\\p{Pd}·•|:,/]';
+const TITLE_EDGES = new RegExp(`^${TITLE_SEP}+|${TITLE_SEP}+$`, 'gu');
+/** `qwen-code` -> /qwen[\s-]?code/: the escaped words of a name with a space, dash or nothing between them. */
+const nameWords = (s: string) =>
+  s
+    .split(/[\s-]+/)
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('[\\s-]?');
+
+/** The title without the agent's name and the separators before it; '' when nothing else is left. */
+function stripAgentName(title: string, agent: string): string {
+  const names = [
+    ...(AGENT_TITLE_ALIASES[agent] ?? []).map(nameWords),
+    `${nameWords(agent)}(?:[\\s-](?:code|cli|agent))?`,
+  ];
+  const re = new RegExp(`(?:^|${TITLE_SEP}+)(?:${names.join('|')})(?=${TITLE_SEP}|$)`, 'giu');
+  return title.search(re) >= 0 ? title.replace(re, '').replace(TITLE_EDGES, '') : title;
+}
+
+/** Pane title without the badge's agent name, else branch, repo, pane key. */
+function labelOf(b: PaneBinding, agent: string | null, suffix = ''): string {
   const k = b.lastKnown;
-  return (k.paneTitle || k.branch || k.repo || b.paneKey) + suffix;
+  const title = k.paneTitle && agent ? stripAgentName(k.paneTitle, agent) : k.paneTitle;
+  return (title || k.branch || k.repo || b.paneKey) + suffix;
 }
 
 /** Orca titles a pane running a tmux client `tmux`. */
@@ -748,7 +774,7 @@ export class DeckController {
     return {
       state: shown,
       stale: d.stale,
-      label: labelOf(b, pane && suffix(pane)),
+      label: labelOf(b, kind, pane && suffix(pane)),
       agent: kind,
       host: this.hostName(b.executionHostId, b.lastKnown.host),
       focused:

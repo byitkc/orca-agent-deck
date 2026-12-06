@@ -19,6 +19,7 @@ import {
 } from './render-art.ts';
 import { KeyTheme } from './key-theme.ts';
 import {
+  CAPTION_BOX,
   BOX,
   CAP,
   FONT_STACK,
@@ -271,7 +272,9 @@ export function renderInfoKey(m: InfoModel, o: RenderOptions = {}): string {
   const pal = (o.highContrast && HIGH_CONTRAST[m.tone]) || PALETTE[m.tone];
   // No value (the Attention key cycling recent panes): the caption and the short form make the two lines.
   const { lines, size: fs } =
-    m.value === '' && m.short ? { lines: [m.caption, m.short], size: 16 } : layoutLabel(m.caption);
+    m.value === '' && m.short
+      ? { lines: [m.caption, m.short], size: 16 }
+      : layoutLabel(m.caption, CAPTION_BOX);
   const caption = lines
     .slice(0, 2)
     .map(
@@ -297,10 +300,11 @@ const FRAME_BOX: LabelBox = {
   top: 50,
   bottom: 106,
   width: 116,
-  minSize: 12,
+  minSize: 14,
   maxSize: 22,
   line: 1.12,
   widthScale: 1.04,
+  maxLines: 2,
 };
 /** Info value: 56, 40 for values longer than 3 characters. */
 const infoValueSize = (v: string) => (v.length > 3 ? 40 : 56);
@@ -558,7 +562,7 @@ function agentMark(kind: string, color: string): string {
 export const stateCaption = (m: Pick<KeyModel, 'state' | 'line2' | 'agent'>) =>
   m.state === 'idle' && m.agent && m.line2 === m.agent ? 'idle' : m.line2.replace(/\s+\d+s$/, '');
 
-/** Label layout of a framed pane key (22..12 in the name box). */
+/** Label layout of a framed pane key (22..14, at most 2 lines, in the name box). */
 export const frameLabel = (label: string) => layoutLabel(label, FRAME_BOX);
 
 function framedKey(m: KeyModel, o: RenderOptions, p: FramePalette): string {

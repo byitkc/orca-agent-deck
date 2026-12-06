@@ -2,14 +2,14 @@
 {"at":0,"do":"orca.pane.add","pane":"a"}
 {"at":0,"do":"orca.pane.add","pane":"b","title":"Build"}
 {"at":0,"do":"orca.pane.add","pane":"c","agent":"codex","title":"Codex"}
-{"at":0,"do":"expect.key","key":1,"state":"completed","label":"Claude Code"}
+{"at":0,"do":"expect.key","key":1,"state":"completed","label":"main"}
 {"at":0,"do":"expect.key","key":2,"state":"completed","label":"Build"}
 {"at":100,"do":"deck.pi.open","key":1}
 {"at":100,"do":"expect.pi","key":1,"messages":[{"type":"state","config":{"paneKey":"tab-1:leaf-a"}}]}
 {"at":100,"do":"expect.pi","key":2,"messages":[]}
 {"at":200,"do":"deck.pi.send","key":2,"message":{"type":"configure","paneKey":"tab-1:leaf-c"}}
-{"at":200,"do":"expect.key","key":2,"state":"completed","label":"Codex"}
-{"at":200,"do":"expect.key","key":1,"state":"completed","label":"Claude Code"}
+{"at":200,"do":"expect.key","key":2,"state":"completed","label":"main"}
+{"at":200,"do":"expect.key","key":1,"state":"completed","label":"main"}
 {"at":200,"do":"expect.pi","key":1,"messages":[{"type":"state","config":{"paneKey":"tab-1:leaf-a"}}]}
 {"at":200,"do":"expect.pi","key":2,"messages":[]}
 {"at":300,"do":"deck.pi.open","key":2}
