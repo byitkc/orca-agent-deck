@@ -17,7 +17,7 @@ import {
   type InfoModel,
   type KeyModel,
 } from './render.ts';
-import { FLOOD_STATES, blend, contrast, framePalette, stateGlyph } from './render-art.ts';
+import { blend, contrast, framePalette, stateGlyph } from './render-art.ts';
 import { KeyTheme } from './key-theme.ts';
 import { lineTwo, type DeckState } from './status.ts';
 
@@ -86,12 +86,12 @@ describe.each(VARIANTS)('framed theme $theme, high contrast $hc', ({ theme, hc }
         }
   });
 
-  it('floods only the urgent states, and not when stale', () => {
+  it("floods only the palette's flood states, and not when stale", () => {
     const p = framePalette(theme, hc);
     for (const state of STATES) {
       const svg = renderKey(key(state), o);
       const flooded = svg.includes(`stop-color="${p.accent[state]}"`);
-      expect(flooded).toBe(FLOOD_STATES.has(state));
+      expect(flooded).toBe(p.flood.has(state));
       // A flooded key has no bar; a calm one has its 5 px (8 px in high contrast) bar.
       expect(svg.includes(`height="${p.bar}"`)).toBe(!flooded && state !== 'unmapped');
     }
@@ -161,7 +161,7 @@ describe.each(VARIANTS)('framed theme $theme, high contrast $hc', ({ theme, hc }
       [false, true].flatMap((focused) =>
         [false, true]
           .filter((dim) => !(dim && focused) && !(tone === 'unmapped' && (dim || focused)))
-          .map((dim) => ({ tone, focused, dim, flood: FLOOD_STATES.has(tone) && !dim })),
+          .map((dim) => ({ tone, focused, dim, flood: p.flood.has(tone) && !dim })),
       ),
     );
     for (const f of frames) {
@@ -261,8 +261,26 @@ it('Classic is the default theme', () => {
 it('both framed themes tint calm keys per state', () => {
   const stop = (theme: KeyTheme, state: DeckState) =>
     /stop-color="([^"]+)"/.exec(renderKey(key(state), { theme }))?.[1];
-  for (const theme of THEMES) expect(stop(theme, 'working')).not.toBe(stop(theme, 'completed'));
+  for (const theme of THEMES) expect(stop(theme, 'idle')).not.toBe(stop(theme, 'completed'));
   expect(stop('jewel', 'working')).not.toBe(stop('graphite', 'working'));
+});
+
+it('Graphite floods working keys, not when stale; Jewel keeps them calm', () => {
+  for (const hc of [false, true]) {
+    const g = framePalette(KeyTheme.Graphite, hc);
+    const o = { theme: KeyTheme.Graphite, highContrast: hc };
+    const working = renderKey(key('working'), o);
+    expect(working).toContain(`stop-color="${g.accent.working}"`);
+    expect(working).not.toContain(`height="${g.bar}"`);
+    const stale = renderKey(key('working', { stale: true }), o);
+    expect(stale).not.toContain(`stop-color="${g.accent.working}"`);
+    expect(stale).toContain('stroke-dasharray="10 6"');
+    const j = framePalette(KeyTheme.Jewel, hc);
+    const jewel = renderKey(key('working'), { theme: KeyTheme.Jewel, highContrast: hc });
+    expect(jewel).not.toContain(`stop-color="${j.accent.working}"`);
+    expect(jewel).toContain(`height="${j.bar}"`);
+    expect(j.accent.working).not.toBe(g.accent.working);
+  }
 });
 
 it('Jewel is playful: diagonal gems, a gloss, the caption in a chip; Graphite stays plain', () => {
@@ -275,9 +293,10 @@ it('Jewel is playful: diagonal gems, a gloss, the caption in a chip; Graphite st
     expect(graphite).toContain('x2="0" y2="1"');
     expect(graphite).not.toContain('rx="14"');
     // Calm Jewel captions are in the text colour, Graphite's in the state's accent (high contrast may fall back).
+    const done = key('completed');
     if (!hc)
-      expect(graphite).toContain(
-        `fill="${framePalette('graphite', hc).accent.working}">working</text>`,
+      expect(renderKey(done, { theme: 'graphite' })).toContain(
+        `fill="${framePalette('graphite', hc).accent.completed}">${stateCaption(done)}</text>`,
       );
     expect(jewel).toContain(`fill="${framePalette('jewel', hc).text}">working</text>`);
   }

@@ -10,3 +10,4 @@ tmp
 .claude/
 orca-deck-diagnostics-*.txt
 logs/
+.worktrees/
